@@ -1,0 +1,102 @@
+/**
+ * Suggestion Cards
+ * Styles for topic suggestion cards and their content
+ */
+
+.suggestion-card {
+	background: white;
+	border-radius: var(--ta-radius-md);
+	padding: var(--ta-space-lg);
+	margin-bottom: var(--ta-space-md);
+	border: 1px solid var(--ta-gray-100);
+	transition: border-color var(--ta-transition-base);
+	animation: fadeIn 0.3s ease-out backwards;
+}
+
+.suggestion-card:hover {
+	border-color: var(--ta-primary);
+}
+
+/* Staggered animation delays */
+.suggestion-card:nth-child(1) { animation-delay: 0.05s; }
+.suggestion-card:nth-child(2) { animation-delay: 0.1s; }
+.suggestion-card:nth-child(3) { animation-delay: 0.15s; }
+.suggestion-card:nth-child(4) { animation-delay: 0.2s; }
+.suggestion-card:nth-child(5) { animation-delay: 0.25s; }
+
+.topic-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--ta-space-md);
+	cursor: pointer;
+	user-select: none;
+}
+
+.topic-title {
+	font-size: var(--ta-font-size-lg);
+	font-weight: var(--ta-font-weight-medium);
+	color: var(--ta-gray-800);
+	line-height: var(--ta-line-height-tight);
+	flex: 1;
+}
+
+.topic-description {
+	font-size: var(--ta-font-size-base);
+	color: var(--ta-gray-500);
+	line-height: var(--ta-line-height-normal);
+	margin-top: var(--ta-space-xs);
+}
+
+.expanded-content {
+	margin-top: var(--ta-space-lg);
+	padding-top: var(--ta-space-lg);
+	border-top: 1px solid var(--ta-gray-100);
+}
+
+.talking-points-section {
+	margin-top: var(--ta-space-md);
+	padding: 10px;
+	background: var(--ta-gray-50);
+	border-radius: var(--ta-radius-sm);
+}
+
+.talking-points-title {
+	font-size: var(--ta-font-size-sm);
+	font-weight: var(--ta-font-weight-semibold);
+	color: var(--ta-primary);
+	text-transform: uppercase;
+	margin-bottom: var(--ta-space-sm);
+	letter-spacing: 0.5px;
+}
+
+.talking-points-list {
+	margin: 0;
+	font-size: var(--ta-font-size-base);
+	color: var(--ta-gray-600);
+	line-height: var(--ta-line-height-relaxed);
+	list-style: disc outside;
+	padding-left: var(--ta-space-lg);
+}
+
+.talking-points-list li {
+	margin-bottom: var(--ta-space-md);
+}
+
+.talking-points-list li::marker {
+	margin-right: var(--ta-space-sm);
+}
+
+.talking-points-list li:last-child {
+	margin-bottom: 0;
+}
+
+@media (max-width: 782px) {
+	.suggestion-card {
+		padding: var(--ta-space-lg);
+	}
+
+	.topic-header {
+		gap: var(--ta-space-sm);
+	}
+}

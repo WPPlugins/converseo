@@ -1,0 +1,195 @@
+/**
+ * Statistics Card
+ * API usage and metadata display
+ */
+
+.stats-card {
+	background: var(--ta-gray-50);
+	border-radius: var(--ta-radius-md);
+	padding: var(--ta-space-lg);
+	margin-top: var(--ta-space-lg);
+	border: 1px solid var(--ta-gray-100);
+}
+
+.stats-title {
+	font-size: var(--ta-font-size-sm);
+	font-weight: var(--ta-font-weight-semibold);
+	color: var(--ta-gray-500);
+	text-transform: uppercase;
+	margin-bottom: var(--ta-space-md);
+	letter-spacing: 0.5px;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+	gap: var(--ta-space-md);
+}
+
+.stat-item {
+	background: white;
+	padding: var(--ta-space-md);
+	border-radius: var(--ta-radius-sm);
+	border: 1px solid var(--ta-gray-100);
+	transition: transform var(--ta-transition-fast), box-shadow var(--ta-transition-fast);
+}
+
+.stat-item:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--ta-shadow-md);
+}
+
+.stat-label {
+	font-size: var(--ta-font-size-xs);
+	color: var(--ta-gray-500);
+	margin-bottom: 2px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	font-weight: var(--ta-font-weight-medium);
+}
+
+.stat-value {
+	font-size: var(--ta-font-size-md);
+	font-weight: var(--ta-font-weight-semibold);
+	color: var(--ta-gray-800);
+	word-break: break-word;
+}
+
+/* Usage Metric Component */
+.ta-usage-metric {
+	background: var(--ta-gray-50);
+	border: 1px solid var(--ta-gray-100);
+	border-radius: var(--ta-radius-lg);
+	padding: var(--ta-space-lg);
+	margin-top: var(--ta-space-lg);
+}
+
+.ta-usage-metric-header {
+	display: flex;
+	align-items: center;
+	gap: var(--ta-space-sm);
+	margin-bottom: var(--ta-space-md);
+}
+
+.ta-usage-metric-icon {
+	color: var(--ta-primary);
+}
+
+.ta-usage-metric-icon .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.ta-usage-metric-title {
+	font-size: var(--ta-font-size-sm);
+	font-weight: var(--ta-font-weight-semibold);
+	color: var(--ta-gray-600);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	flex: 1;
+}
+
+.ta-usage-loading {
+	animation: rotation 1s infinite linear;
+	color: var(--ta-primary);
+	font-size: 14px !important;
+	width: 14px !important;
+	height: 14px !important;
+}
+
+.ta-usage-metric-stats {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--ta-space-md);
+}
+
+.ta-usage-metric-stat {
+	flex: 1;
+	text-align: center;
+}
+
+.ta-usage-metric-value {
+	display: block;
+	font-size: var(--ta-font-size-xl);
+	font-weight: var(--ta-font-weight-bold);
+	color: var(--ta-gray-800);
+	line-height: 1.2;
+}
+
+.ta-usage-metric-value.ta-remaining {
+	color: var(--ta-success);
+}
+
+.ta-usage-metric-value.ta-used {
+	color: var(--ta-gray-500);
+}
+
+.ta-usage-metric-label {
+	display: block;
+	font-size: var(--ta-font-size-xs);
+	color: var(--ta-gray-500);
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+	margin-top: 2px;
+}
+
+.ta-usage-metric-divider {
+	width: 1px;
+	height: 30px;
+	background: var(--ta-gray-200);
+	margin: 0 var(--ta-space-sm);
+}
+
+.ta-usage-metric-progress {
+	height: 6px;
+	background: var(--ta-gray-200);
+	border-radius: 3px;
+	overflow: hidden;
+	margin-bottom: var(--ta-space-sm);
+}
+
+.ta-usage-metric-progress-fill {
+	height: 100%;
+	border-radius: 3px;
+	transition: width 0.3s ease, background 0.3s ease;
+}
+
+.ta-usage-metric-progress-fill.success {
+	background: linear-gradient(90deg, var(--ta-success) 0%, #20c997 100%);
+}
+
+.ta-usage-metric-progress-fill.warning {
+	background: linear-gradient(90deg, var(--ta-warning) 0%, #fd7e14 100%);
+}
+
+.ta-usage-metric-progress-fill.danger {
+	background: linear-gradient(90deg, var(--ta-error) 0%, #c82333 100%);
+}
+
+.ta-usage-metric-status {
+	font-size: var(--ta-font-size-xs);
+	font-weight: var(--ta-font-weight-medium);
+	text-align: right;
+	text-transform: uppercase;
+	letter-spacing: 0.3px;
+}
+
+.ta-usage-metric-status.success {
+	color: var(--ta-success);
+}
+
+.ta-usage-metric-status.warning {
+	color: #e67e22;
+}
+
+.ta-usage-metric-status.danger {
+	color: var(--ta-error);
+}
+
+@media (max-width: 782px) {
+	.stats-grid {
+		grid-template-columns: 1fr;
+	}
+}
