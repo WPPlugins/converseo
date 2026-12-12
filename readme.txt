@@ -3,9 +3,9 @@ Contributors: converseo, sh4lin, shahpreksha
 Donate link: https://converseo.ai/
 Tags: topical authority, seo, content, ai, elementor
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,8 @@ AI-powered topical authority suggestions for comprehensive content creation in W
 == Description ==
 
 Converseo helps content teams build topical authority by providing AI-powered suggestions directly inside the editor. Use it in Gutenberg or Elementor to discover related topics and talking points while you write, keeping every article comprehensive and on-brief.
+
+Learn more about Converseo at [converseo.ai](https://converseo.ai/).
 
 **Key features**
 
@@ -55,12 +57,13 @@ Only the page or post title is sent to request suggestions. Your API key and cli
 
 == External services ==
 
-This plugin connects to the Converseo Topical Authority API to generate AI-powered topical authority suggestions for your content.
+This plugin connects to the Converseo API to generate AI-powered topical authority suggestions for your content.
 
 = Service details =
 
-* **Service provider:** Enspirittech / Converseo
-* **Service URL:** [https://topical-blog-authority.enspirittech.co.uk](https://topical-blog-authority.enspirittech.co.uk)
+* **Service provider:** Converseo ([https://converseo.ai/](https://converseo.ai/))
+* **Service URL:** [https://api.converseo.ai](https://api.converseo.ai)
+* **Where to get keys:** in the [Converseo app](https://app.converseo.ai/sites), on your site's Integrations page
 
 = What data is sent and when =
 
@@ -72,8 +75,7 @@ No post or page content is sent. Only the title is transmitted for generating su
 
 = Legal =
 
-* [Terms of Use](https://register.converseo.ai/terms)
-* [Privacy Policy](https://register.converseo.ai/privacy)
+* [Privacy Policy](https://converseo.ai/privacy)
 
 == Source Code ==
 
@@ -92,6 +94,9 @@ To build from source:
 
 == Changelog ==
 
+= 1.0.1 =
+* Connects to the Converseo API
+
 = 1.0.0 =
 * Initial release
 * Gutenberg editor integration
@@ -101,6 +106,9 @@ To build from source:
 * Admin settings page
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Connects to the Converseo API at api.converseo.ai.
 
 = 1.0.0 =
 Initial release of Converseo.

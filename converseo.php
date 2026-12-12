@@ -6,7 +6,7 @@
  * Author:          Hare Digital
  * Text Domain:     converseo
  * Domain Path:     /languages/
- * Version:         1.0.0
+ * Version:         1.0.1
  * Requires PHP:    8.0
  * Requires at least: 6.0
  * License:         GPL-2.0-or-later
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin constants.
  */
-define( 'CONVERSEO_VERSION', '1.0.0' );
+define( 'CONVERSEO_VERSION', '1.0.1' );
 define( 'CONVERSEO_FILE', __FILE__ );
 define( 'CONVERSEO_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 define( 'CONVERSEO_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );

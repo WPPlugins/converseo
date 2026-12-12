@@ -20,7 +20,7 @@ class Topical_Authority_Client {
 	 *
 	 * @var string
 	 */
-	private const BASE_URL = 'https://topical-blog-authority.enspirittech.co.uk';
+	private const BASE_URL = 'https://api.converseo.ai';
 
 	/**
 	 * API endpoints.

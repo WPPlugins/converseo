@@ -276,6 +276,17 @@ class Settings_Page {
 					<div>
 						<h2 class="converseo-card-title"><?php esc_html_e( 'API Configuration', 'converseo' ); ?></h2>
 						<p class="converseo-card-description"><?php esc_html_e( 'Connect your Converseo account to enable AI suggestions', 'converseo' ); ?></p>
+						<p class="converseo-card-description">
+							<?php
+							echo wp_kses_post(
+								sprintf(
+									/* translators: %s: link to the Converseo app. */
+									esc_html__( 'Get your API key and client secret in the %s: your site\'s Integrations page.', 'converseo' ),
+									'<a href="' . esc_url( 'https://app.converseo.ai/sites' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Converseo app', 'converseo' ) . '</a>'
+								)
+							);
+							?>
+						</p>
 					</div>
 				</div>
 
