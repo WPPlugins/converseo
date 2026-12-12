@@ -32,3 +32,9 @@ $wpdb->query(
 // Delete plugin options.
 delete_option( 'converseo_api_key' );
 delete_option( 'converseo_client_secret' );
+delete_option( 'converseo_linked' );
+delete_option( 'converseo_audit_log' );
+delete_option( 'converseo_site_config_last_good' );
+wp_clear_scheduled_hook( 'converseo_site_link_refresh' );
+delete_transient( 'hd_tracking_form_titles' );
+delete_transient( 'hd_crane_tracking_form_titles' );

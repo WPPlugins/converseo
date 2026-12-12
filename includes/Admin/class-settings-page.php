@@ -259,7 +259,10 @@ class Settings_Page {
 		?>
 		<div class="converseo-settings-wrap">
 			<div class="converseo-settings-header">
-				<h1><?php esc_html_e( 'Converseo', 'converseo' ); ?></h1>
+				<h1 class="converseo-settings-title">
+					<img class="converseo-settings-mark" src="<?php echo esc_url( CONVERSEO_URL . '/assets/images/converseo-mark.svg' ); ?>" alt="" width="40" height="40" />
+					<?php esc_html_e( 'Converseo', 'converseo' ); ?>
+				</h1>
 				<p class="converseo-settings-subtitle">
 					<?php esc_html_e( 'AI-powered topical authority suggestions for comprehensive content creation.', 'converseo' ); ?>
 				</p>

@@ -1,15 +1,15 @@
 === Converseo - Topical Authority ===
 Contributors: converseo, sh4lin, shahpreksha
 Donate link: https://converseo.ai/
-Tags: topical authority, seo, content, ai, elementor
+Tags: topical authority, seo, ai seo, analytics, elementor
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered topical authority suggestions for comprehensive content creation in WordPress.
+Topical authority suggestions in the editor, SEO and AI search audits, and Converseo tracking, visits and call bar on your site.
 
 == Description ==
 
@@ -22,8 +22,12 @@ Learn more about Converseo at [converseo.ai](https://converseo.ai/).
 * AI-generated topical authority suggestions and talking points
 * Native integration with Gutenberg sidebar and Elementor panel
 * Smart caching to avoid repeated API calls
-* Lightweight UI with loading skeletons and clear error states
-* Privacy-first: requests only include the post title you provide
+* SEO and AI search audits: Converseo can read and fix titles, meta, schema, redirects, cache and security settings on a linked site
+* Tracking: GA4, Google Ads, Microsoft UET and Clarity lead, phone and email events, set up from your Converseo account
+* Visits: first-party page views for your Converseo nurture workspace, collected only after consent
+* Mobile call bar: a fixed Call / Get a quote bar on phones and tablets
+
+Tracking, visits and the call bar are configured in your Converseo account and switch on once your keys are verified. A site with nothing configured there outputs nothing on the front end.
 
 **How it works**
 
@@ -53,11 +57,17 @@ Yes. You need an API key and client secret to use this plugin. You can configure
 Suggestions are cached for 24 hours to improve performance. You can clear the cache from **Settings > Converseo**.
 
 = What data is sent to the API? =
-Only the page or post title is sent to request suggestions. Your API key and client secret are sent for authentication. No post content is stored by the plugin.
+For suggestions, only the page or post title is sent, with your API key and client secret for authentication. Linking the site sends its URLs and the WordPress and plugin versions, and audits return the content and settings Converseo asks for. See External services below for every call.
+
+= What can Converseo change on my site? =
+Once your API key and client secret are verified, the site is linked to Converseo. Converseo can then call this plugin's audit routes (under /wp-json/converseo/v1/) to read and update posts, SEO metadata (Yoast, Rank Math), redirects, cache and security plugin settings for SEO and AI search audits. Every call is signed with your credentials and recorded in a log on the site. Changing or removing the credentials unlinks the site.
+
+= I already run the Converseo tracking, visits or call bar mu-plugins. =
+Each module stays off while its mu-plugin is loaded, so nothing is output twice.
 
 == External services ==
 
-This plugin connects to the Converseo API to generate AI-powered topical authority suggestions for your content.
+This plugin connects to the Converseo API for topical authority suggestions, site linking, module configuration and audits, and loads the front-end services listed below when they are configured in your Converseo account.
 
 = Service details =
 
@@ -68,10 +78,19 @@ This plugin connects to the Converseo API to generate AI-powered topical authori
 = What data is sent and when =
 
 * **Generating suggestions:** When a user clicks "Generate Suggestions" in the editor, the post or page title is sent to the API along with the API key and client secret for authentication.
-* **Verifying credentials:** When a user clicks "Verify Credentials" on the settings page, the API key and client secret are sent to confirm they are valid.
+* **Verifying credentials:** When a user clicks "Verify Credentials" on the settings page, and on admin pages after the credentials change, the API key and client secret are sent to confirm they are valid.
 * **Fetching usage stats:** When the settings page is loaded and credentials are configured, the API key and client secret are sent to retrieve current API usage information.
+* **Linking the site:** After the credentials are verified, and daily after that, the site URL, REST URL, plugin and WordPress versions and the list of audit abilities are sent to `api.converseo.ai/api/wordpress/site`.
+* **Site configuration:** At most once an hour, while credentials are configured, the site URL is sent to `api.converseo.ai/api/wordpress/site-config` to fetch the tracking, visits and call bar settings for this site.
+* **Audits:** When Converseo runs an audit, it calls this site; the plugin answers with the requested content and settings. Rendering checks fetch this site's own pages and sitemap.
 
-No post or page content is sent. Only the title is transmitted for generating suggestions.
+= Services used on the front end when configured in Converseo =
+
+* **Google Analytics 4 and Google Ads** (googletagmanager.com): when tracking is configured, gtag.js loads on public pages and lead, phone and email events are sent to Google. [Google Privacy Policy](https://policies.google.com/privacy), [Terms](https://policies.google.com/terms)
+* **Microsoft Advertising UET** (bat.bing.com) and **Microsoft Clarity** (clarity.ms): only when their ids are configured. [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement), [Clarity Terms](https://clarity.microsoft.com/terms)
+* **Converseo nurture** (nurture.hare.agency): when visits are configured and a nurture key is set in wp-config.php (`CONVERSEO_NURTURE_TRACK_KEY`), page views (URL with only utm parameters, path, title, referrer, time) and a random first-party visitor id are sent after the visitor consents, through this site's own REST route. Do Not Track and Global Privacy Control are respected by default. [Privacy Policy](https://converseo.ai/privacy)
+
+No post or page content is sent for suggestions. Only the title is transmitted for generating suggestions.
 
 = Legal =
 
@@ -94,6 +113,13 @@ To build from source:
 
 == Changelog ==
 
+= 1.1.0 =
+* SEO and AI search audit routes for Converseo, signed with your credentials, on by default once keys are verified
+* Tracking module: GA4, Google Ads, Microsoft UET and Clarity events from your Converseo settings
+* Visits module: consent-based first-party page views for Converseo nurture
+* Mobile call bar module
+* Converseo branding
+
 = 1.0.1 =
 * Connects to the Converseo API
 
@@ -106,6 +132,9 @@ To build from source:
 * Admin settings page
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds Converseo audits, tracking, visits and the mobile call bar. Modules output nothing until they are configured in your Converseo account.
 
 = 1.0.1 =
 Connects to the Converseo API at api.converseo.ai.

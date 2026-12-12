@@ -60,6 +60,37 @@ const GutenbergTopicalAuthorityPanel = () => {
 };
 
 /**
+ * Converseo mark: two rings with the gradient lens where they overlap.
+ */
+const ConverseoIcon = (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 64 64"
+		width="24"
+		height="24"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<defs>
+			<linearGradient
+				id="converseo-lens"
+				x1="32"
+				y1="20"
+				x2="32"
+				y2="44"
+				gradientUnits="userSpaceOnUse"
+			>
+				<stop offset="0" stopColor="#E879F9" />
+				<stop offset="1" stopColor="#22D3EE" />
+			</linearGradient>
+		</defs>
+		<circle cx="24.5" cy="32" r="15" fill="none" stroke="currentColor" strokeWidth="4" />
+		<circle cx="39.5" cy="32" r="15" fill="none" stroke="currentColor" strokeWidth="4" />
+		<path d="M32 19.01A15 15 0 0 1 32 44.99A15 15 0 0 1 32 19.01Z" fill="url(#converseo-lens)" />
+	</svg>
+);
+
+/**
  * Plugin Document Setting Panel wrapper.
  */
 const TopicalAuthorityPluginPanel = () => (
@@ -76,7 +107,7 @@ const TopicalAuthorityPluginPanel = () => (
 if ( isConverseoDataValid() ) {
 	registerPlugin( 'topical-authority-panel', {
 		render: TopicalAuthorityPluginPanel,
-		icon: 'lightbulb',
+		icon: ConverseoIcon,
 	} );
 } else {
 	// eslint-disable-next-line no-console

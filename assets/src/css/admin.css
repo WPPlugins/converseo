@@ -21,6 +21,18 @@
 	margin-bottom: 32px;
 }
 
+.converseo-settings-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.converseo-settings-mark {
+	width: 40px;
+	height: 40px;
+	flex: none;
+}
+
 .converseo-settings-subtitle {
 	color: #646970;
 	font-size: 14px;
@@ -48,7 +60,7 @@
 .converseo-card-icon {
 	width: 40px;
 	height: 40px;
-	background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+	background: linear-gradient(135deg, #7c4df0 0%, #d24fe6 100%);
 	border-radius: 10px;
 	display: flex;
 	align-items: center;
@@ -124,8 +136,8 @@
 
 .converseo-input:focus {
 	outline: none;
-	border-color: #007bff;
-	box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+	border-color: #7c4df0;
+	box-shadow: 0 0 0 3px rgba(124, 77, 240, 0.15);
 }
 
 .converseo-input::placeholder {
@@ -147,8 +159,8 @@
 }
 
 .converseo-toggle-btn:hover {
-	border-color: #007bff;
-	color: #007bff;
+	border-color: #7c4df0;
+	color: #7c4df0;
 }
 
 .converseo-toggle-btn .dashicons {
@@ -174,14 +186,14 @@
 }
 
 .converseo-btn-primary {
-	background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+	background: linear-gradient(135deg, #7c4df0 0%, #6236d6 100%);
 	color: #fff;
 }
 
 .converseo-btn-primary:hover {
-	background: linear-gradient(135deg, #0056b3 0%, #004094 100%);
+	background: linear-gradient(135deg, #6236d6 0%, #4f27b8 100%);
 	transform: translateY(-1px);
-	box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+	box-shadow: 0 4px 12px rgba(124, 77, 240, 0.3);
 }
 
 .converseo-btn-primary:disabled {
