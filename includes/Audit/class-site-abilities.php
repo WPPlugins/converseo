@@ -1,6 +1,6 @@
 <?php
 /**
- * Site-level audit reads: plugins and theme, robots.txt, sitemap, rendered head.
+ * Site-level audit reads: plugins and theme, robots.txt, sitemap, rendered head and page.
  *
  * @package Converseo
  */
@@ -18,7 +18,7 @@ use Converseo\Site\Site_Config;
 class Site_Abilities {
 
 	/**
-	 * Largest page body read by the rendered-head ability.
+	 * Largest page body read by the rendered-head and rendered-page abilities.
 	 *
 	 * @var int
 	 */
@@ -50,6 +50,11 @@ class Site_Abilities {
 				'description' => 'Fetch a page of this site and return its head: title, meta tags, canonical, robots, hreflang links and JSON-LD blocks. Input: post_id or path (site-relative, e.g. /about/).',
 				'write'       => false,
 				'execute'     => [ self::class, 'get_rendered_head' ],
+			],
+			'site/get-rendered-page'    => [
+				'description' => 'Fetch a public page of this site as an anonymous visitor and return its full HTML, final URL, HTTP status and content-type, x-robots-tag and link headers. Input: path (site-relative, may carry a query string, e.g. /about/?x=1).',
+				'write'       => false,
+				'execute'     => [ self::class, 'get_rendered_page' ],
 			],
 			'site/get-converseo-output' => [
 				'description' => 'What this plugin outputs on the front end: the tracking, visits and call bar config pulled from Converseo, and for each module the config in effect or that a site mu-plugin runs it instead.',
@@ -170,48 +175,68 @@ class Site_Abilities {
 				return new \WP_Error( 'converseo_not_public', 'Only published posts have a public head to fetch.', [ 'status' => 400 ] );
 			}
 		} else {
-			$path = (string) ( $input['path'] ?? '/' );
-			if ( '' === $path || '/' !== $path[0] || str_starts_with( $path, '//' ) ) {
-				return new \WP_Error( 'converseo_bad_input', 'path must be site-relative and start with a single /.', [ 'status' => 400 ] );
+			$url = self::path_url( $input );
+			if ( is_wp_error( $url ) ) {
+				return $url;
 			}
-			$url = home_url( $path );
 		}
-		// The home origin, plus its https upgrade on the same host.
-		$home     = wp_parse_url( home_url() );
-		$origins  = [ self::origin( home_url() ), 'https://' . strtolower( (string) ( $home['host'] ?? '' ) ) . ':443' ];
-		$response = null;
-		for ( $hop = 0; ; $hop++ ) {
-			if ( ! in_array( self::origin( $url ), $origins, true ) ) {
-				return new \WP_Error( 'converseo_off_site', 'Redirect left this site: ' . $url, [ 'status' => 400 ] );
-			}
-			$response = wp_remote_get(
-				$url,
-				[
-					'timeout'             => 10,
-					'redirection'         => 0,
-					'limit_response_size' => self::MAX_BYTES,
-				]
-			);
-			if ( is_wp_error( $response ) ) {
-				return $response;
-			}
-			$code     = (int) wp_remote_retrieve_response_code( $response );
-			$location = (string) wp_remote_retrieve_header( $response, 'location' );
-			if ( $code < 300 || $code >= 400 || '' === $location ) {
-				break;
-			}
-			if ( $hop >= 3 ) {
-				return new \WP_Error( 'converseo_redirects', 'Too many redirects from ' . $url, [ 'status' => 400 ] );
-			}
-			$url = \WP_Http::make_absolute_url( $location, $url );
+		$page = self::fetch( $url );
+		if ( is_wp_error( $page ) ) {
+			return $page;
 		}
 		return array_merge(
 			[
-				'url'    => $url,
-				'status' => (int) wp_remote_retrieve_response_code( $response ),
+				'url'    => $page['url'],
+				'status' => (int) wp_remote_retrieve_response_code( $page['response'] ),
 			],
-			Head_Parser::parse( (string) wp_remote_retrieve_body( $response ) )
+			Head_Parser::parse( (string) wp_remote_retrieve_body( $page['response'] ) )
 		);
+	}
+
+	/**
+	 * Ability: site/get-rendered-page.
+	 *
+	 * @param array $input Input.
+	 * @return array|\WP_Error
+	 */
+	public static function get_rendered_page( array $input ) {
+		$url = self::path_url( $input );
+		if ( is_wp_error( $url ) ) {
+			return $url;
+		}
+		$private = new \WP_Error( 'converseo_not_public', 'Admin, login, REST and preview URLs are not public pages.', [ 'status' => 400 ] );
+		if ( ! self::is_public_url( $url ) ) {
+			return $private;
+		}
+		$page = self::fetch( $url );
+		if ( is_wp_error( $page ) ) {
+			return $page;
+		}
+		// A public path can still redirect to the login screen.
+		if ( ! self::is_public_url( $page['url'] ) ) {
+			return $private;
+		}
+		$headers = [];
+		foreach ( [ 'content-type', 'x-robots-tag', 'link' ] as $name ) {
+			$value = implode( ', ', (array) wp_remote_retrieve_header( $page['response'], $name ) );
+			if ( '' !== $value ) {
+				$headers[ $name ] = $value;
+			}
+		}
+		$html      = (string) wp_remote_retrieve_body( $page['response'] );
+		$truncated = strlen( $html ) > self::MAX_BYTES;
+		if ( $truncated ) {
+			// Drop the last multibyte character too: the cut may have split it, and JSON needs valid UTF-8.
+			$html = (string) preg_replace( '/[\xC0-\xFF][\x80-\xBF]*$/D', '', substr( $html, 0, self::MAX_BYTES ) );
+		}
+		return [
+			'url'       => $page['url'],
+			'status'    => (int) wp_remote_retrieve_response_code( $page['response'] ),
+			'headers'   => (object) $headers,
+			'html'      => $html,
+			'truncated' => $truncated,
+			'redirects' => $page['redirects'],
+		];
 	}
 
 	/**
@@ -236,6 +261,89 @@ class Site_Abilities {
 			$output['visits']['key_configured'] = '' !== Visits::key();
 		}
 		return $output;
+	}
+
+	/**
+	 * Absolute URL for the site-relative path in an ability's input.
+	 *
+	 * @param array $input Input.
+	 * @return string|\WP_Error
+	 */
+	private static function path_url( array $input ) {
+		$path = $input['path'] ?? '/';
+		if ( ! is_string( $path ) || '' === $path || '/' !== $path[0] || str_starts_with( $path, '//' ) ) {
+			return new \WP_Error( 'converseo_bad_input', 'path must be site-relative and start with a single /.', [ 'status' => 400 ] );
+		}
+		return home_url( $path );
+	}
+
+	/**
+	 * Whether a URL of this site is a public page address: not admin, login, REST or a preview.
+	 *
+	 * @param string $url URL.
+	 * @return bool
+	 */
+	private static function is_public_url( string $url ): bool {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) ) {
+			return false;
+		}
+		wp_parse_str( $parts['query'] ?? '', $query );
+		if ( array_intersect_key( $query, array_flip( [ 'preview', 'preview_id', 'preview_nonce', 'rest_route' ] ) ) ) {
+			return false;
+		}
+		$path    = (string) preg_replace( '#/+#', '/', rawurldecode( $parts['path'] ?? '/' ) );
+		$private = '(?:index\.php/)?(?:wp-admin|wp-login\.php|' . preg_quote( rest_get_url_prefix(), '#' ) . ')(?:/|$)';
+		// WordPress may live in its own directory, apart from the home URL.
+		foreach ( [ home_url( '/' ), site_url( '/' ) ] as $base ) {
+			$base_path = (string) wp_parse_url( $base, PHP_URL_PATH );
+			if ( preg_match( '#^' . preg_quote( $base_path, '#' ) . $private . '#i', $path ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Fetch a page over HTTP as an anonymous visitor, following up to 3 redirects on this site.
+	 *
+	 * @param string $url URL on this site.
+	 * @return array{url: string, redirects: int, response: array}|\WP_Error
+	 */
+	private static function fetch( string $url ) {
+		// The home origin, plus its https upgrade on the same host.
+		$home    = wp_parse_url( home_url() );
+		$origins = [ self::origin( home_url() ), 'https://' . strtolower( (string) ( $home['host'] ?? '' ) ) . ':443' ];
+		for ( $hop = 0; ; $hop++ ) {
+			if ( ! in_array( self::origin( $url ), $origins, true ) ) {
+				return new \WP_Error( 'converseo_off_site', 'Redirect left this site: ' . $url, [ 'status' => 400 ] );
+			}
+			$response = wp_remote_get(
+				$url,
+				[
+					'timeout'             => 10,
+					'redirection'         => 0,
+					// One byte over the limit shows that the body was cut.
+					'limit_response_size' => self::MAX_BYTES + 1,
+				]
+			);
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+			$code     = (int) wp_remote_retrieve_response_code( $response );
+			$location = (string) wp_remote_retrieve_header( $response, 'location' );
+			if ( $code < 300 || $code >= 400 || '' === $location ) {
+				return [
+					'url'       => $url,
+					'redirects' => $hop,
+					'response'  => $response,
+				];
+			}
+			if ( $hop >= 3 ) {
+				return new \WP_Error( 'converseo_redirects', 'Too many redirects from ' . $url, [ 'status' => 400 ] );
+			}
+			$url = \WP_Http::make_absolute_url( $location, $url );
+		}
 	}
 
 	/**

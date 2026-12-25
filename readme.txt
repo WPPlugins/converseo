@@ -5,7 +5,7 @@ Tags: topical authority, seo, ai seo, analytics, elementor
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,16 +73,16 @@ This plugin connects to the Converseo API for topical authority suggestions, sit
 
 * **Service provider:** Converseo ([https://converseo.ai/](https://converseo.ai/))
 * **Service URL:** [https://api.converseo.ai](https://api.converseo.ai)
-* **Where to get keys:** in the [Converseo app](https://app.converseo.ai/sites), on your site's Integrations page
+* **Where to get keys:** in the [Converseo portal](https://portal.converseo.ai/): open your site, then Settings, then "WordPress plugin", then "Make a key"
 
 = What data is sent and when =
 
 * **Generating suggestions:** When a user clicks "Generate Suggestions" in the editor, the post or page title is sent to the API along with the API key and client secret for authentication.
 * **Verifying credentials:** When a user clicks "Verify Credentials" on the settings page, and on admin pages after the credentials change, the API key and client secret are sent to confirm they are valid.
 * **Fetching usage stats:** When the settings page is loaded and credentials are configured, the API key and client secret are sent to retrieve current API usage information.
-* **Linking the site:** After the credentials are verified, and daily after that, the site URL, REST URL, plugin and WordPress versions and the list of audit abilities are sent to `api.converseo.ai/api/wordpress/site`.
+* **Linking the site:** After the credentials are verified, after each plugin update and daily after that, the site URL, REST URL, plugin and WordPress versions and the list of audit abilities are sent to `api.converseo.ai/api/wordpress/site`.
 * **Site configuration:** At most once an hour, while credentials are configured, the site URL is sent to `api.converseo.ai/api/wordpress/site-config` to fetch the tracking, visits and call bar settings for this site.
-* **Audits:** When Converseo runs an audit, it calls this site; the plugin answers with the requested content and settings. Rendering checks fetch this site's own pages and sitemap.
+* **Audits:** When Converseo runs an audit, it calls this site; the plugin answers with the requested content and settings. Rendering checks fetch this site's own public pages and sitemap, and can return a page's full HTML.
 
 = Services used on the front end when configured in Converseo =
 
@@ -114,6 +114,11 @@ To build from source:
 
 == Changelog ==
 
+= 1.2.0 =
+* Audits can read the full HTML of this site's public pages
+* The list of audit abilities is sent to Converseo right after a plugin update
+* The settings page links to the Converseo portal, where keys are now made
+
 = 1.1.1 =
 * Links the converseo.ai terms of service, including the section on this plugin
 * Fixes the Converseo icon gradient when the icon appears more than once in the editor
@@ -139,6 +144,9 @@ To build from source:
 * Admin settings page
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Lets Converseo audits read the full HTML of your public pages.
 
 = 1.1.1 =
 Small fixes to the editor icon and the visits module, and a link to the terms of service.

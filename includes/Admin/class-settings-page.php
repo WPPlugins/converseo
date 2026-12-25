@@ -283,9 +283,9 @@ class Settings_Page {
 							<?php
 							echo wp_kses_post(
 								sprintf(
-									/* translators: %s: link to the Converseo app. */
-									esc_html__( 'Get your API key and client secret in the %s: your site\'s Integrations page.', 'converseo' ),
-									'<a href="' . esc_url( 'https://app.converseo.ai/sites' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Converseo app', 'converseo' ) . '</a>'
+									/* translators: %s: link to the Converseo portal. */
+									esc_html__( 'Get your API key and client secret in the %s: open your site, then Settings, then "WordPress plugin", then "Make a key".', 'converseo' ),
+									'<a href="' . esc_url( self::portal_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Converseo portal', 'converseo' ) . '</a>'
 								)
 							);
 							?>
@@ -505,5 +505,20 @@ class Settings_Page {
 	 */
 	public static function get_api_key_option(): string {
 		return self::API_KEY_OPTION;
+	}
+
+	/**
+	 * Portal address where this site's key is made: its WordPress plugin card, or the portal home
+	 * for a local or staging copy, whose address the portal does not list.
+	 *
+	 * @return string
+	 */
+	private static function portal_url(): string {
+		$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$host = (string) preg_replace( '/^www\./', '', $host );
+		if ( 'production' !== wp_get_environment_type() || ! str_contains( $host, '.' ) || filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return 'https://portal.converseo.ai/';
+		}
+		return 'https://portal.converseo.ai/sites/' . rawurlencode( $host ) . '/settings#plugin';
 	}
 }

@@ -33,6 +33,13 @@ class Site_Link {
 	private const RETRY_TRANSIENT = 'converseo_link_retry';
 
 	/**
+	 * Option holding the plugin version whose abilities were last queued for reporting.
+	 *
+	 * @var string
+	 */
+	private const REPORTED_OPTION = 'converseo_reported_version';
+
+	/**
 	 * Daily cron hook that refreshes the site record at Converseo.
 	 *
 	 * @var string
@@ -54,6 +61,11 @@ class Site_Link {
 		add_action( self::CRON_HOOK, [ $this, 'refresh' ] );
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
+		}
+		// After a plugin update, report the new abilities now rather than at the next daily refresh.
+		if ( CONVERSEO_VERSION !== get_option( self::REPORTED_OPTION ) ) {
+			update_option( self::REPORTED_OPTION, CONVERSEO_VERSION, true );
+			wp_schedule_single_event( time(), self::CRON_HOOK );
 		}
 	}
 
