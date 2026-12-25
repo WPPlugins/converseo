@@ -5,7 +5,7 @@ Tags: topical authority, seo, ai seo, analytics, elementor
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,13 +88,14 @@ This plugin connects to the Converseo API for topical authority suggestions, sit
 
 * **Google Analytics 4 and Google Ads** (googletagmanager.com): when tracking is configured, gtag.js loads on public pages and lead, phone and email events are sent to Google. [Google Privacy Policy](https://policies.google.com/privacy), [Terms](https://policies.google.com/terms)
 * **Microsoft Advertising UET** (bat.bing.com) and **Microsoft Clarity** (clarity.ms): only when their ids are configured. [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement), [Clarity Terms](https://clarity.microsoft.com/terms)
-* **Converseo nurture** (nurture.hare.agency): when visits are configured and a nurture key is set in wp-config.php (`CONVERSEO_NURTURE_TRACK_KEY`), page views (URL with only utm parameters, path, title, referrer, time) and a random first-party visitor id are sent after the visitor consents, through this site's own REST route. Do Not Track and Global Privacy Control are respected by default. [Privacy Policy](https://converseo.ai/privacy)
+* **Converseo nurture** (nurture.hare.agency): when visits are configured and a nurture key is set in wp-config.php (`CONVERSEO_NURTURE_TRACK_KEY`), page views (URL with only utm parameters, path, title, referrer, time) and a random first-party visitor id are sent after the visitor consents, through this site's own REST route. Do Not Track and Global Privacy Control are respected by default. [Privacy Policy](https://converseo.ai/privacy), [Terms](https://converseo.ai/terms/)
 
-No post or page content is sent for suggestions. Only the title is transmitted for generating suggestions.
+For topical authority suggestions, no post or page content is sent: only the title is transmitted.
 
 = Legal =
 
 * [Privacy Policy](https://converseo.ai/privacy)
+* [Terms of Service](https://converseo.ai/terms/), including [the section on this plugin](https://converseo.ai/terms/#wordpress-plugin)
 
 == Source Code ==
 
@@ -112,6 +113,12 @@ To build from source:
 3. AI-generated topic suggestions with talking points
 
 == Changelog ==
+
+= 1.1.1 =
+* Links the converseo.ai terms of service, including the section on this plugin
+* Fixes the Converseo icon gradient when the icon appears more than once in the editor
+* Visits module: ignores malformed entries in the consent event and excluded path lists
+* Clearer wording on what is sent for topical authority suggestions
 
 = 1.1.0 =
 * SEO and AI search audit routes for Converseo, signed with your credentials, on by default once keys are verified
@@ -132,6 +139,9 @@ To build from source:
 * Admin settings page
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Small fixes to the editor icon and the visits module, and a link to the terms of service.
 
 = 1.1.0 =
 Adds Converseo audits, tracking, visits and the mobile call bar. Modules output nothing until they are configured in your Converseo account.

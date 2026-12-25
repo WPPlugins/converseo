@@ -37,6 +37,18 @@ class Visits {
 	public const ROUTE = 'converseo-visits/v1';
 
 	/**
+	 * Default first-party visitor cookie, as in the mu-plugin.
+	 */
+	private const COOKIE_NAME = 'hd_vk';
+
+	/**
+	 * The config() result for this request; false until built.
+	 *
+	 * @var array|null|false
+	 */
+	private static $config = false;
+
+	/**
 	 * Register hooks unless the converseo-visits mu-plugin already runs on this site.
 	 *
 	 * @return void
@@ -69,6 +81,27 @@ class Visits {
 	 * @return array|null
 	 */
 	public static function config(): ?array {
+		if ( false === self::$config ) {
+			self::$config = self::build_config();
+		}
+		return self::$config;
+	}
+
+	/**
+	 * Forget the built config, for tests and code that changes the filters mid-request.
+	 *
+	 * @return void
+	 */
+	public static function reset(): void {
+		self::$config = false;
+	}
+
+	/**
+	 * Build the merged and filtered config. Null when visits are off.
+	 *
+	 * @return array|null
+	 */
+	private static function build_config(): ?array {
 		$site = Site_Config::section( 'visits' );
 		if ( null === $site || true !== ( $site['enabled'] ?? false ) ) {
 			return null;
@@ -88,7 +121,7 @@ class Visits {
 			'send_network'   => false,
 			'ip_header'      => 'REMOTE_ADDR',
 			'country_header' => '',
-			'cookie_name'    => 'hd_vk',
+			'cookie_name'    => self::COOKIE_NAME,
 			'cookie_days'    => 365,
 			'exclude_paths'  => [],
 			'hosts'          => [],
@@ -153,7 +186,7 @@ class Visits {
 	public static function exclude_paths(): array {
 		$config = self::config();
 		$paths  = array_merge( [ '/wp-admin', '/wp-login.php', '/wp-json' ], (array) ( $config['exclude_paths'] ?? [] ) );
-		return array_values( array_filter( array_map( 'strval', $paths ), 'strlen' ) );
+		return array_values( array_filter( array_map( 'strval', array_filter( $paths, 'is_scalar' ) ), 'strlen' ) );
 	}
 
 	/**
@@ -187,14 +220,14 @@ class Visits {
 		return [
 			'endpoint'     => rest_url( self::ROUTE . '/collect' ),
 			'cookie'       => [
-				'name' => is_string( $config['cookie_name'] ) ? $config['cookie_name'] : 'hd_vk',
+				'name' => is_string( $config['cookie_name'] ) && '' !== $config['cookie_name'] ? $config['cookie_name'] : self::COOKIE_NAME,
 				'days' => max( 1, (int) $config['cookie_days'] ),
 			],
 			'consent'      => [
 				'mode'    => $consent['mode'],
 				'cookie'  => is_string( $consent['cookie'] ?? null ) ? $consent['cookie'] : '',
 				'pattern' => is_string( $consent['pattern'] ?? null ) ? $consent['pattern'] : '',
-				'events'  => array_values( array_map( 'strval', (array) ( $consent['events'] ?? [] ) ) ),
+				'events'  => array_values( array_map( 'strval', array_filter( (array) ( $consent['events'] ?? [] ), 'is_scalar' ) ) ),
 				'global'  => is_string( $consent['global'] ?? null ) ? $consent['global'] : '',
 			],
 			'respectDnt'   => (bool) $config['respect_dnt'],
